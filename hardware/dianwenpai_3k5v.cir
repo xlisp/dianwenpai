@@ -1,0 +1,88 @@
+* ============================================================================
+* 电蚊拍 3.7V 输入 -> 3.5kV DC 输出 完整高压升压与倍压整流 SPICE 仿真网表
+* 兼容软件：LTspice XVII/24、ngspice 38+
+*
+* 模块包含：
+*   - 3.7V 锂电池与 SW2 点动按键控制（0~400ms 导通，400ms 后断开）
+*   - 2SC2655 自激反激升压振荡器 + EE16 隔离耦合变压器 (Np=14T, Nf=6T, Ns=1050T)
+*   - 2 级 Cockcroft-Walton 四倍压整流 (D7~D10: 2CL71A, C7~C10: 2.2nF/3kV)
+*   - 输出串联储能电容 (C11/C12: 2×22nF/2kV -> 11nF/4kV)
+*   - 4×3.9MΩ 均压/自动泄放电阻网络 (R13~R16 = 15.6MΩ, 1s 残压 <= 34V)
+* ============================================================================
+
+* --- 1. 供电与按键控制 (0~400ms 闭合，模拟松手后 1s 自动泄放) ---
+V_BAT   B_PLUS  0       DC 3.7
+R_BAT   B_PLUS  V_BATT  0.08
+V_CTRL  CTRL    0       PULSE(5 0 400m 1u 1u 2 4)
+S_SW2   V_BATT  V_OSC   CTRL 0 SW_BTN
+.model  SW_BTN  SW(Ron=0.05 Roff=10Meg Vt=2.5 Vh=0.2)
+
+* 振荡级本地退耦电容
+C4      V_OSC   0       100u IC=0
+R_C4ESR V_OSC   C4_INT  0.15
+C5      V_OSC   0       100n
+
+* --- 2. 2SC2655 自激反激升压振荡级 ---
+R11     V_OSC   Q1_B    1.5k
+R12     FB_HOT  Q1_B    22
+C6      FB_HOT  Q1_B    4.7n
+D6      0       Q1_B    D_1N4148
+
+Q1      Q1_C    Q1_B    0       Q_2SC2655
+
+* EE16 高频隔离变压器（Np=14T, Nf=6T, Ns=1050T）
+* 同名端：LP_1(V_OSC) 与 LF_2(0) 反相构成正反馈；次级 LS 高压端为 S2
+L_PRI   V_OSC   Q1_C    36u   Rser=0.12
+L_FB    0       FB_HOT  6.6u  Rser=0.18
+L_SEC   HV_GND  S2      202.5m Rser=180
+K_T1    L_PRI   L_FB    L_SEC  0.985
+
+* 高压侧对低压地隔离基准（仿真需要直流参考通路，1GΩ 模拟绝缘阻抗）
+R_ISO   HV_GND  0       1G
+
+* --- 3. 2 级 Cockcroft-Walton 四倍压整流 (目标输出 ~3.5kV DC) ---
+* 上轨耦合电容
+C7      S2      N1      2.2n
+C9      N1      N3      2.2n
+* 下轨直流阶梯电容
+C8      HV_GND  N2      2.2n
+C10     N2      HV_POS  2.2n
+* 4 颗 2CL71A 高压快恢复硅堆 (4kV / 5mA / trr<=100ns)
+D7      HV_GND  N1      D_2CL71A
+D8      N1      N2      D_2CL71A
+D9      N2      N3      D_2CL71A
+D10     N3      HV_POS  D_2CL71A
+
+* --- 4. 串联储能电容 (等效 11nF/4kV) + 4×3.9MΩ 均压/安全泄放网络 ---
+C11     HV_POS  HV_MID  22n
+C12     HV_MID  HV_GND  22n
+
+R13     HV_POS  R_M1    3.9Meg
+R14     R_M1    HV_MID  3.9Meg
+R15     HV_MID  R_M2    3.9Meg
+R16     R_M2    HV_GND  3.9Meg
+
+* 输出限流抑弧电阻与三层安全拍面端口
+R17     HV_POS  HV_MESH 100
+C_MESH  HV_MESH HV_GND  15p
+
+* --- 5. 器件 SPICE 模型 ---
+.model Q_2SC2655 NPN(IS=1.2e-13 BF=180 VAF=80 IKF=1.8 ISE=1e-12 NE=1.5
++ RB=2.5 RC=0.18 RE=0.05 CJE=95p CJC=38p TF=0.8n TR=45n Vceo=50 Icrating=2)
+
+.model D_1N4148 D(IS=2.52n RS=0.568 N=1.752 BV=100 IBV=100u CJO=4p TT=6n)
+
+* 2CL71A 为多芯片串联高压硅堆（约 8 颗快恢复 PN 结串联，Vf≈5~6V, BV=4kV）
+.model D_2CL71A D(IS=1e-11 N=8.5 RS=25 BV=4000 IBV=5u CJO=3p TT=80n)
+
+* --- 6. 瞬态仿真指令 ---
+* 仿真 1.5 秒，观察：0~200ms 建压至 ~3.5kV、400ms 断电、1.4s 时残压 <= 34V
+.tran 5u 1.5 0 20u uic
+
+* 常用测量命令（LTspice / ngspice 通用）
+.meas tran V_OUT_STEADY AVG V(HV_MESH,HV_GND) FROM=0.30 TO=0.39
+.meas tran V_RESIDUAL_1S FIND V(HV_MESH,HV_GND) AT=1.40
+.meas tran I_PRI_PEAK MAX I(L_PRI) FROM=0.35 TO=0.36
+.meas tran V_CE_PEAK MAX V(Q1_C) FROM=0.35 TO=0.36
+
+.end
