@@ -37,7 +37,9 @@ dianwenpai/
 ├── README.md                              # 项目总览与快速指南
 ├── bom/
 │   ├── BOM.csv                            # 完整元器件物料清单（CSV）
-│   └── BOM_说明.md                        # 关键高压器件选型、降额与替代方案
+│   ├── BOM_说明.md                        # 关键高压器件选型、降额与替代方案
+│   ├── 购买清单.md                        # 实做购买清单：料号与价格、变压器材料、外壳、耗材与工具
+│   └── 购买清单.csv                       # 购买清单的可勾选表格版（CSV）
 ├── docs/
 │   ├── 01_系统方案与电路原理.md            # 系统框图、五大模块电路原理与仿真波形
 │   ├── 02_高频变压器绕制与倍压计算.md      # EE16 绕制工艺、气隙计算与 CW 倍压推导
@@ -89,3 +91,4 @@ python3 scripts/generate_schematic_svg.py
 3. [03_PCB布局与高压安规设计.md](file:///home/ubuntu/cppro/dianwenpai/docs/03_PCB布局与高压安规设计.md) — 爬电距离、隔离槽、三层网面结构与安规达标指南
 4. [04_装配调试与安全测试指南.md](file:///home/ubuntu/cppro/dianwenpai/docs/04_装配调试与安全测试指南.md) — 焊接顺序、分段上电验证与故障排查清单
 5. [BOM_说明.md](file:///home/ubuntu/cppro/dianwenpai/bom/BOM_说明.md) — 关键高压料降额校验与物料成本估算
+6. [购买清单.md](bom/购买清单.md) — 真正动手做一把要买什么：立创料号、变压器材料、外壳、耗材与工具

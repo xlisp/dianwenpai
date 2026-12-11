@@ -1,6 +1,6 @@
 # 物料清单（BOM）选型说明与成本估算
 
-完整器件明细表请见同目录下的 [BOM.csv](file:///home/ubuntu/cppro/dianwenpai/bom/BOM.csv)。本文档重点说明关键高压与功率器件的选型依据、降额裕量及替代料方案。
+完整器件明细表请见同目录下的 [BOM.csv](file:///home/ubuntu/cppro/dianwenpai/bom/BOM.csv)。本文档重点说明关键高压与功率器件的选型依据、降额裕量及替代料方案。要实际下单采购，请看同目录下的 [购买清单.md](./购买清单.md)（含料号、变压器材料、外壳、耗材与工具）。
 
 ---
 
