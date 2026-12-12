@@ -91,19 +91,26 @@
   (let [ic (max i-c 0.01)]
     (/ 190.0 (+ 1.0 (Math/pow (/ ic 1.45) 1.75)))))
 
-;; 4. 巴克豪森起振条件：就是 Clojure 的 (iterate #(* loop-gain %) v0) !
+;; 4. 巴克豪森起振条件：对比「正反馈 (负负得正 -> 指数自激)」与「负反馈 (闭环压死)」
 (defn barkhausen-check
-  "演示起振条件：每个周期信号经过「Q1 共射反相(-A_v)」与「变压器互感反相(-F)」"
+  "演示起振条件：信号经过「Q1 共射反相(-A_v)」与「变压器互感反相(-F)」"
   [{:keys [a-v f-ratio dot-correct?]}]
-  (let [q1-fn (fn [v] (* (- a-v) v)) ; 共射极：负号 = 180° 反相
-        tf-fn (fn [v] (* (if dot-correct? (- f-ratio) (+ f-ratio)) v))
-        ;; 绕环路跑一圈的组合函数 (comp tf-fn q1-fn)
+  (let [q1-fn    (fn [v] (* (- a-v) v)) ; 共射极：负号 = 180° 反相
+        tf-fn    (fn [v] (* (if dot-correct? (- f-ratio) (+ f-ratio)) v))
         one-loop (comp tf-fn q1-fn)
-        ;; 从 1mV 热噪声起跑，看前 6 圈是「指数放大」还是「衰减/反相」
-        trace (vec (take 6 (iterate one-loop 0.001)))]
-    {:loop-gain (one-loop 1.0)
-     :will-oscillate? (> (one-loop 1.0) 1.0)
-     :trace-v (mapv #(Double/parseDouble (format "%.4f" %)) trace)}))
+        t-gain   (one-loop 1.0)]        ; 正反馈为 +10.55，反接负反馈为 -10.55
+    (if (pos? t-gain)
+      ;; 正反馈：每绕一圈都同向叠加放大 -> 指数爆炸直冲饱和！
+      {:loop-gain       t-gain
+       :will-oscillate? (> t-gain 1.0)
+       :mechanism       "正反馈：负负得正 (T=+10.55 >> 1)，1mV 扰动几圈冲入饱和"
+       :trace-v         (mapv #(Double/parseDouble (format "%.4f" %))
+                              (take 6 (iterate one-loop 0.001)))}
+      ;; 负反馈：在连续时间下 v_b = v_noise / (1 + |T|)，扰动瞬间被削弱 11.5 倍！
+      {:loop-gain       t-gain
+       :will-oscillate? false
+       :mechanism       "负反馈：反向抵消，等效增益被压成 1/(1+|T|)=0.086，彻底死寂"
+       :steady-v-b      (Double/parseDouble (format "%.6f" (/ 0.001 (- 1.0 t-gain))))})))
 
 ;; ============================================================================
 ;; 三、为什么振荡电路“烧脑”？因为它是唯一有「闭环反馈 + 状态记忆」的模块！
@@ -222,9 +229,9 @@
             i-r11 (/ (- v-bat v-c6) r11)
             v-c6' (+ v-c6 (* (/ i-r11 (* c6 0.032)) dt))]
         (if (>= v-c6' 0.0)
-          ;; 门限恢复 -> 自动重启下一周期！
+          ;; 门限恢复 -> 自动重启下一周期（此时 C6 仍带反激留下的 -0.58V 偏压，提升导通初段驱动）
           (assoc st :t t' :phase :on-charge
-                    :i-p 0.0 :b-flux 0.0 :v-c6 -0.35
+                    :i-p 0.0 :b-flux 0.0 :v-c6 -0.58
                     :v-ce v-ce-sat :v-fb (* k-fb (- v-bat v-ce-sat))
                     :v-be 0.80 :i-b 0.045 :v-s (* (- n-sec) (- v-bat v-ce-sat)))
           (assoc st :t t' :phase :dead-reset
