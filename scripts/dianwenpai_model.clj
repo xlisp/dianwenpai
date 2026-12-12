@@ -220,7 +220,7 @@
       (= phase :dead-reset)
       (let [;; R11 从 3.7V 给 C6 缓慢回充（约 5~6 μs），直到基极重回 +0.68V
             i-r11 (/ (- v-bat v-c6) r11)
-            v-c6' (+ v-c6 (* (/ i-r11 (* c6 0.032)) dt))] ; 等效基极节点电容复位
+            v-c6' (+ v-c6 (* (/ i-r11 (* c6 0.032)) dt))]
         (if (>= v-c6' 0.0)
           ;; 门限恢复 -> 自动重启下一周期！
           (assoc st :t t' :phase :on-charge
@@ -229,7 +229,11 @@
                     :v-be 0.80 :i-b 0.045 :v-s (* (- n-sec) (- v-bat v-ce-sat)))
           (assoc st :t t' :phase :dead-reset
                     :i-p 0.0 :b-flux 0.0 :v-c6 v-c6'
-                    :v-ce v-bat :v-fb 0.0 :v-be (+ v-be-on v-c6') :i-b 0.001 :v-s 0.0))))))
+                    :v-ce v-bat :v-fb 0.0 :v-be (+ v-be-on v-c6') :i-b 0.001 :v-s 0.0)))
+
+      ;; --- 已处于停振死机态（保持不变，仅推进时间） ---
+      :else
+      (assoc st :t t'))))
 
 (defn run-oscillator
   "把无穷惰性流 (iterate) 切片 200 μs，提取稳态频率、峰值电流与次级峰峰值"
