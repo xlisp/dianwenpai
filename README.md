@@ -46,6 +46,7 @@ dianwenpai/
 │   ├── 03_PCB布局与高压安规设计.md         # 高低压隔离、爬电距离、开槽与国标测试项
 │   ├── 04_装配调试与安全测试指南.md        # 分模块焊接调试、无高压探头安全测法与排障
 │   ├── 05_自激反激振荡电路深度解析与设计指南.md # 起振条件、放大系数、双电感机理与 7 步设计法
+│   ├── 06_用Clojure函数式思维理解电蚊拍电路.md # 用 ->> / iterate / EDN 代码思维拆解电路
 │   └── images/
 │       ├── transformer_waveforms.png      # EE16 反激开关波形仿真图
 │       ├── hv_charge_discharge_sim.png    # 3.5kV 建压、灭蚊放电与 1s 泄放曲线图
@@ -63,7 +64,8 @@ dianwenpai/
     ├── design_calc.py                     # 参数核算与 GB 4706.76 安规自动校核脚本
     ├── simulate_hv.py                     # 高压升压与自动泄放时域仿真绘图脚本
     ├── generate_schematic_svg.py          # 矢量原理图 SVG 生成脚本
-    └── generate_oscillator_diagrams.py    # 振荡电路深度解析 5 张原理/波形图生成脚本
+    ├── generate_oscillator_diagrams.py    # 振荡电路深度解析 5 张原理/波形图生成脚本
+    └── dianwenpai_model.clj               # 可直接运行的 Clojure 函数式电路与振荡器状态机模型
 ```
 
 ---
@@ -98,5 +100,6 @@ python3 scripts/generate_schematic_svg.py
 3. [03_PCB布局与高压安规设计.md](file:///home/ubuntu/cppro/dianwenpai/docs/03_PCB布局与高压安规设计.md) — 爬电距离、隔离槽、三层网面结构与安规达标指南
 4. [04_装配调试与安全测试指南.md](file:///home/ubuntu/cppro/dianwenpai/docs/04_装配调试与安全测试指南.md) — 焊接顺序、分段上电验证与故障排查清单
 5. [05_自激反激振荡电路深度解析与设计指南.md](./docs/05_自激反激振荡电路深度解析与设计指南.md) — 巴克豪森起振条件、四种放大系数、2SC2655/LC/双电感选型机理与 7 步设计法（含原图两处审图勘误）
-6. [BOM_说明.md](file:///home/ubuntu/cppro/dianwenpai/bom/BOM_说明.md) — 关键高压料降额校验与物料成本估算
-7. [购买清单.md](bom/购买清单.md) — 真正动手做一把要买什么：立创料号、变压器材料、外壳、耗材与工具
+6. [06_用Clojure函数式思维理解电蚊拍电路.md](./docs/06_用Clojure函数式思维理解电蚊拍电路.md) — 给 Lisp/Clojure 程序员的电路翻译手册（`->>` 管道、`iterate` 状态机、EDN 网表与 REPL 调参实验）
+7. [BOM_说明.md](file:///home/ubuntu/cppro/dianwenpai/bom/BOM_说明.md) — 关键高压料降额校验与物料成本估算
+8. [购买清单.md](bom/购买清单.md) — 真正动手做一把要买什么：立创料号、变压器材料、外壳、耗材与工具
