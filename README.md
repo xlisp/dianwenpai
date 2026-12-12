@@ -45,9 +45,15 @@ dianwenpai/
 │   ├── 02_高频变压器绕制与倍压计算.md      # EE16 绕制工艺、气隙计算与 CW 倍压推导
 │   ├── 03_PCB布局与高压安规设计.md         # 高低压隔离、爬电距离、开槽与国标测试项
 │   ├── 04_装配调试与安全测试指南.md        # 分模块焊接调试、无高压探头安全测法与排障
+│   ├── 05_自激反激振荡电路深度解析与设计指南.md # 起振条件、放大系数、双电感机理与 7 步设计法
 │   └── images/
 │       ├── transformer_waveforms.png      # EE16 反激开关波形仿真图
-│       └── hv_charge_discharge_sim.png    # 3.5kV 建压、灭蚊放电与 1s 泄放曲线图
+│       ├── hv_charge_discharge_sim.png    # 3.5kV 建压、灭蚊放电与 1s 泄放曲线图
+│       ├── osc_circuit_anatomy.png        # 振荡电路四大通路精解与审图勘误对照图
+│       ├── osc_four_phase_waveforms.png   # 单周期四阶段微观物理波形图
+│       ├── osc_barkhausen_and_gain.png    # 巴克豪森起振条件与四种放大系数演化图
+│       ├── osc_two_inductors_vs_one.png   # 初级双电感(耦合绕组) vs 单电感对比图
+│       └── osc_design_flowchart.png       # 7 步工程设计流程与开关管 SOA 选型图
 ├── hardware/
 │   ├── schematic.svg                      # 完整矢量电路原理图（浏览器直接查看）
 │   ├── dianwenpai_3k5v.cir                # LTspice / ngspice 兼容 SPICE 仿真网表
@@ -56,7 +62,8 @@ dianwenpai/
 └── scripts/
     ├── design_calc.py                     # 参数核算与 GB 4706.76 安规自动校核脚本
     ├── simulate_hv.py                     # 高压升压与自动泄放时域仿真绘图脚本
-    └── generate_schematic_svg.py          # 矢量原理图 SVG 生成脚本
+    ├── generate_schematic_svg.py          # 矢量原理图 SVG 生成脚本
+    └── generate_oscillator_diagrams.py    # 振荡电路深度解析 5 张原理/波形图生成脚本
 ```
 
 ---
@@ -90,5 +97,6 @@ python3 scripts/generate_schematic_svg.py
 2. [02_高频变压器绕制与倍压计算.md](file:///home/ubuntu/cppro/dianwenpai/docs/02_高频变压器绕制与倍压计算.md) — EE16 变压器手绕/打样工艺与 2 级四倍压数学推导
 3. [03_PCB布局与高压安规设计.md](file:///home/ubuntu/cppro/dianwenpai/docs/03_PCB布局与高压安规设计.md) — 爬电距离、隔离槽、三层网面结构与安规达标指南
 4. [04_装配调试与安全测试指南.md](file:///home/ubuntu/cppro/dianwenpai/docs/04_装配调试与安全测试指南.md) — 焊接顺序、分段上电验证与故障排查清单
-5. [BOM_说明.md](file:///home/ubuntu/cppro/dianwenpai/bom/BOM_说明.md) — 关键高压料降额校验与物料成本估算
-6. [购买清单.md](bom/购买清单.md) — 真正动手做一把要买什么：立创料号、变压器材料、外壳、耗材与工具
+5. [05_自激反激振荡电路深度解析与设计指南.md](./docs/05_自激反激振荡电路深度解析与设计指南.md) — 巴克豪森起振条件、四种放大系数、2SC2655/LC/双电感选型机理与 7 步设计法（含原图两处审图勘误）
+6. [BOM_说明.md](file:///home/ubuntu/cppro/dianwenpai/bom/BOM_说明.md) — 关键高压料降额校验与物料成本估算
+7. [购买清单.md](bom/购买清单.md) — 真正动手做一把要买什么：立创料号、变压器材料、外壳、耗材与工具
